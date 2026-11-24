@@ -1,4 +1,5 @@
 #pragma once
+#include <chrono>
 #include <filesystem>
 #include <vector>
 #include <QtQml/qqmlregistration.h>
@@ -32,7 +33,7 @@ private:
             Q_EMIT logMessage("设备被占用或未连接，任务未启动");
             co_return;
         }
-        QDateTime sessionTime = beginSession();
+        auto sessionTime = beginSession();
         {
             const auto moved = co_await moveTo(lock, gmb, targets[0], 0);
             if (moved.empty())
@@ -67,7 +68,7 @@ private:
                 }
                 completeBeam();
             }
-            sessionTime = QDateTime::currentDateTime();
+            sessionTime = std::chrono::system_clock::now();
 
             for (int beam = last - 1; beam >= 0; --beam)
             {
@@ -85,7 +86,7 @@ private:
                 }
                 completeBeam();
             }
-            sessionTime = QDateTime::currentDateTime();
+            sessionTime = std::chrono::system_clock::now();
         }
     }
 };
