@@ -22,7 +22,8 @@ public:
     [[nodiscard]] QString subtitle() const override { return QStringLiteral("往返循环"); }
     [[nodiscard]] int beamCount() const noexcept override { return WindProfile::kBeams; }
 private:
-    DeviceCoro run(std::shared_ptr<DeviceLock> lock, const DeviceCoro::DeviceList devices, std::vector<GMBParameters> targets,
+    DeviceCoro run(std::shared_ptr<DeviceLock> lock, DeviceCoro::DeviceList, GMBFamily &gimbal, const Cards cards,
+                   std::vector<GMBParameters> targets,
                    int accumSec, std::optional<std::filesystem::path> saveRoot) override
     {
         if (!lock) co_return;
@@ -31,13 +32,13 @@ private:
         });
         auto sessionTime = beginSession();
         {
-            const auto moved = co_await moveTo(lock, devices, targets[0], 0);
+            const auto moved = co_await moveTo(lock, gimbal, targets[0], 0);
             if (moved.empty())
             {
                 Q_EMIT logMessage("转台 失败 / 设备断开 / 任务停止");
                 co_return;
             }
-            const auto framed = co_await acquireAt(lock, devices, moved, 0, accumSec, saveRoot, sessionTime, false);
+            const auto framed = co_await acquireAt(lock, gimbal, cards, moved, 0, accumSec, saveRoot, sessionTime, false);
             if (framed.empty())
             {
                 Q_EMIT logMessage("采集卡 失败 / 设备断开 / 任务停止");
@@ -50,13 +51,13 @@ private:
         {
             for (int beam = 1; beam <= last; ++beam)
             {
-                const auto moved = co_await moveTo(lock, devices, targets[beam], beam);
+                const auto moved = co_await moveTo(lock, gimbal, targets[beam], beam);
                 if (moved.empty())
                 {
                     Q_EMIT logMessage("转台 失败 / 设备断开 / 任务停止");
                     co_return;
                 }
-                const auto framed = co_await acquireAt(lock, devices, moved, beam, accumSec, saveRoot, sessionTime, beam == last);
+                const auto framed = co_await acquireAt(lock, gimbal, cards, moved, beam, accumSec, saveRoot, sessionTime, beam == last);
                 if (framed.empty())
                 {
                     Q_EMIT logMessage("采集卡 失败 / 设备断开 / 任务停止");
@@ -68,13 +69,13 @@ private:
 
             for (int beam = last - 1; beam >= 0; --beam)
             {
-                const auto moved = co_await moveTo(lock, devices, targets[beam], beam);
+                const auto moved = co_await moveTo(lock, gimbal, targets[beam], beam);
                 if (moved.empty())
                 {
                     Q_EMIT logMessage("转台 失败 / 设备断开 / 任务停止");
                     co_return;
                 }
-                const auto framed = co_await acquireAt(lock, devices, moved, beam, accumSec, saveRoot, sessionTime, beam == 0);
+                const auto framed = co_await acquireAt(lock, gimbal, cards, moved, beam, accumSec, saveRoot, sessionTime, beam == 0);
                 if (framed.empty())
                 {
                     Q_EMIT logMessage("采集卡 失败 / 设备断开 / 任务停止");
