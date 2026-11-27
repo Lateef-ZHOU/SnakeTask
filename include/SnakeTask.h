@@ -30,7 +30,7 @@ private:
         });
         auto sessionTime = beginSession();
         {
-            const auto moved = co_await moveTo(lock, gmb, targets[0], 0);
+            const auto moved = co_await moveTo(lock, targets[0], 0);
             if (moved.empty())
             {
                 Q_EMIT logMessage("转台 失败 / 设备断开 / 任务停止");
@@ -49,7 +49,7 @@ private:
         {
             for (int beam = 1; beam <= last; ++beam)
             {
-                const auto moved = co_await moveTo(lock, gmb, targets[beam], beam);
+                const auto moved = co_await moveTo(lock, targets[beam], beam);
                 if (moved.empty())
                 {
                     Q_EMIT logMessage("转台 失败 / 设备断开 / 任务停止");
@@ -67,7 +67,7 @@ private:
 
             for (int beam = last - 1; beam >= 0; --beam)
             {
-                const auto moved = co_await moveTo(lock, gmb, targets[beam], beam);
+                const auto moved = co_await moveTo(lock, targets[beam], beam);
                 if (moved.empty())
                 {
                     Q_EMIT logMessage("转台 失败 / 设备断开 / 任务停止");
