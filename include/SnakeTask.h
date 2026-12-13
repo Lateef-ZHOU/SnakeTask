@@ -1,5 +1,4 @@
 #pragma once
-#include <chrono>
 #include <filesystem>
 #include <vector>
 #include <QScopeGuard>
@@ -25,7 +24,7 @@ private:
         const auto completion = qScopeGuard([this] {
             QMetaObject::invokeMethod(this, &SnakeTask::refreshRunState, Qt::QueuedConnection);
         });
-        auto sessionTime = beginSession();
+        const auto sessionTime = beginSession();
         {
             const auto moved = co_await moveTo(lock, gimbal, targets[0], 0);
             if (moved.empty())
@@ -60,7 +59,6 @@ private:
                 }
                 completeBeam();
             }
-            sessionTime = std::chrono::system_clock::now();
 
             for (int beam = last - 1; beam >= 0; --beam)
             {
@@ -78,7 +76,6 @@ private:
                 }
                 completeBeam();
             }
-            sessionTime = std::chrono::system_clock::now();
         }
     }
 };
